@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1364" height="292">
+	<rect fill="white" width="1364" height="292"/>
+	<clipPath id="cl_b">
+		<rect x="24" y="24" width="1316" height="244"/>
+	</clipPath>
+	<g clip-path="url(#cl_b)">
+		<rect fill="white" transform="translate(24 24)" width="1316" height="244"/>
+		<rect fill="#F7F9FC" transform="translate(24 24)" width="1316" height="34"/>
+		<text fill="#5E6F87" transform="translate(24 24)" font-size="12" font-family="Microsoft YaHei, 微软雅黑" x="75.050781, 82.445312, " y="20.200001, ">
+				ns
+		</text>
+		<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M-0 33.5L1316 33.5"/>
+		<clipPath id="cl_c">
+			<rect x="116" y="24" width="1224" height="244"/>
+		</clipPath>
+		<g clip-path="url(#cl_c)">
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M100 34L100 244"/>
+			<path fill="none" stroke="#5E6F87" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M100 26L100 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="96.774658, " y="16.85, ">
+					0
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M160 34L160 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M160 29L160 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="156.77466, " y="16.85, ">
+					1
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M220 34L220 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M220 29L220 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="216.77466, " y="16.85, ">
+					2
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M280 34L280 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M280 29L280 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="276.77466, " y="16.85, ">
+					3
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M340 34L340 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M340 29L340 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="336.77466, " y="16.85, ">
+					4
+			</text>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M400 34L400 244"/>
+			<path fill="none" stroke="#5E6F87" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M400 26L400 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="396.77466, " y="16.85, ">
+					5
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M460 34L460 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M460 29L460 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="456.77466, " y="16.85, ">
+					6
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M520 34L520 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M520 29L520 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="516.77466, " y="16.85, ">
+					7
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M580 34L580 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M580 29L580 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="576.77466, " y="16.85, ">
+					8
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M640 34L640 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M640 29L640 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="636.77466, " y="16.85, ">
+					9
+			</text>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M700 34L700 244"/>
+			<path fill="none" stroke="#5E6F87" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M700 26L700 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="693.54932, 700, " y="16.85, ">
+					10
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M760 34L760 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M760 29L760 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="753.54932, 760, " y="16.85, ">
+					11
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M820 34L820 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M820 29L820 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="813.54932, 820, " y="16.85, ">
+					12
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M880 34L880 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M880 29L880 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="873.54932, 880, " y="16.85, ">
+					13
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M940 34L940 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M940 29L940 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="933.54932, 940, " y="16.85, ">
+					14
+			</text>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M1000 34L1000 244"/>
+			<path fill="none" stroke="#5E6F87" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M1000 26L1000 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="993.54932, 1000, " y="16.85, ">
+					15
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M1060 34L1060 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M1060 29L1060 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="1053.5493, 1060, " y="16.85, ">
+					16
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M1120 34L1120 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M1120 29L1120 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="1113.5493, 1120, " y="16.85, ">
+					17
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M1180 34L1180 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M1180 29L1180 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="1173.5493, 1180, " y="16.85, ">
+					18
+			</text>
+			<path fill="none" stroke="#EFF2F7" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M1240 34L1240 244"/>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M1240 29L1240 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="1233.5493, 1240, " y="16.85, ">
+					19
+			</text>
+			<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M1300 34L1300 244"/>
+			<path fill="none" stroke="#5E6F87" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M1300 26L1300 34"/>
+			<text fill="#5E6F87" transform="translate(24 24)" font-size="11" font-family="Microsoft YaHei, 微软雅黑" x="1293.5493, 1300, " y="16.85, ">
+					20
+			</text>
+		</g>
+		<text fill="#10786A" transform="translate(24 24)" font-size="13" font-family="Microsoft YaHei, 微软雅黑" x="64.380371, 73.07666, 79.748047, " y="73.550003, ">
+				CLK
+		</text>
+		<clipPath id="cl_d">
+			<rect x="124" y="58" width="1201.5" height="210"/>
+		</clipPath>
+		<g clip-path="url(#cl_d)">
+			<path fill="none" stroke="#10786A" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M100 52L460 52"/>
+			<path fill="#10786A" fill-opacity="0.35294119" transform="translate(24 24)" d="M100.5 86L100.5 91L99.5 91L99.5 86M100.5 95L100.5 100L99.5 100L99.5 95M100.5 104L100.5 109L99.5 109L99.5 104M100.5 113L100.5 118L99.5 118L99.5 113M100.5 122L100.5 127L99.5 127L99.5 122M100.5 131L100.5 136L99.5 136L99.5 131M100.5 140L100.5 145L99.5 145L99.5 140M100.5 149L100.5 154L99.5 154L99.5 149M100.5 158L100.5 163L99.5 163L99.5 158M100.5 167L100.5 172L99.5 172L99.5 167M100.5 176L100.5 181L99.5 181L99.5 176M100.5 185L100.5 190L99.5 190L99.5 185M100.5 194L100.5 199L99.5 199L99.5 194M100.5 203L100.5 208L99.5 208L99.5 203M100.5 212L100.5 217L99.5 217L99.5 212M100.5 221L100.5 226L99.5 226L99.5 221M100.5 230L100.5 235L99.5 235L99.5 230M100.5 239L100.5 244L99.5 244L99.5 239"/>
+			<path fill="none" stroke="#10786A" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M100 86L100 52"/>
+			<path fill="#10786A" transform="translate(24 24)" d="M100 65L103.64 72L96.360001 72L100 65Z"/>
+			<path fill="none" stroke="#10786A" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M460 86L820 86"/>
+			<path fill="none" stroke="#10786A" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M460 52L460 86"/>
+			<path fill="none" stroke="#10786A" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M820 52L1180 52"/>
+			<path fill="#10786A" fill-opacity="0.35294119" transform="translate(24 24)" d="M820.5 86L820.5 91L819.5 91L819.5 86M820.5 95L820.5 100L819.5 100L819.5 95M820.5 104L820.5 109L819.5 109L819.5 104M820.5 113L820.5 118L819.5 118L819.5 113M820.5 122L820.5 127L819.5 127L819.5 122M820.5 131L820.5 136L819.5 136L819.5 131M820.5 140L820.5 145L819.5 145L819.5 140M820.5 149L820.5 154L819.5 154L819.5 149M820.5 158L820.5 163L819.5 163L819.5 158M820.5 167L820.5 172L819.5 172L819.5 167M820.5 176L820.5 181L819.5 181L819.5 176M820.5 185L820.5 190L819.5 190L819.5 185M820.5 194L820.5 199L819.5 199L819.5 194M820.5 203L820.5 208L819.5 208L819.5 203M820.5 212L820.5 217L819.5 217L819.5 212M820.5 221L820.5 226L819.5 226L819.5 221M820.5 230L820.5 235L819.5 235L819.5 230M820.5 239L820.5 244L819.5 244L819.5 239"/>
+			<path fill="none" stroke="#10786A" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M820 86L820 52"/>
+			<path fill="#10786A" transform="translate(24 24)" d="M820 65L823.64001 72L816.35999 72L820 65Z"/>
+			<path fill="none" stroke="#10786A" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M1180 86L1540 86"/>
+			<path fill="none" stroke="#10786A" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M1180 52L1180 86"/>
+		</g>
+		<text fill="#2659B8" transform="translate(24 24)" font-size="13" font-family="Microsoft YaHei, 微软雅黑" x="52.351562, 62.253906, 71.400879, 78.853027, " y="143.55, ">
+				DATA
+		</text>
+		<clipPath id="cl_e">
+			<rect x="124" y="58" width="1201.5" height="210"/>
+		</clipPath>
+		<g clip-path="url(#cl_e)">
+			<path fill="none" stroke="#2659B8" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M100 156L513 156"/>
+			<path fill="none" stroke="#2659B8" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M527 122L813 122"/>
+			<path fill="none" stroke="#2659B8" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M513 156L527 122"/>
+			<path fill="none" stroke="#2659B8" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M827 156L1300 156"/>
+			<path fill="none" stroke="#2659B8" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M813 122L827 156"/>
+		</g>
+		<text fill="#6744AA" transform="translate(24 24)" font-size="13" font-family="Microsoft YaHei, 微软雅黑" x="51.037598, 60.939941, 65.281738, 72.905273, 76.034668, 83.658203, " y="213.55, ">
+				D[7:0]
+		</text>
+		<clipPath id="cl_f">
+			<rect x="124" y="58" width="1201.5" height="210"/>
+		</clipPath>
+		<g clip-path="url(#cl_f)">
+			<path fill="none" stroke="#6744AA" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M100 192L573 192"/>
+			<path fill="none" stroke="#6744AA" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M100 226L573 226"/>
+			<clipPath id="cl_10">
+				<rect x="125" y="215" width="471" height="36"/>
+			</clipPath>
+			<g clip-path="url(#cl_10)">
+				<text fill="#6744AA" transform="translate(24 24)" font-size="13" font-family="Microsoft YaHei, 微软雅黑" x="323.5, 336.5, " y="213.55, ">
+						地址
+				</text>
+			</g>
+			<path fill="none" stroke="#6744AA" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M587 192L1300 192"/>
+			<path fill="none" stroke="#6744AA" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M587 226L1300 226"/>
+			<path fill="none" stroke="#6744AA" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M573 192L587 226"/>
+			<path fill="none" stroke="#6744AA" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M573 226L587 192"/>
+			<clipPath id="cl_11">
+				<rect x="612" y="215" width="711" height="36"/>
+			</clipPath>
+			<g clip-path="url(#cl_11)">
+				<text fill="#6744AA" transform="translate(24 24)" font-size="13" font-family="Microsoft YaHei, 微软雅黑" x="928.00854, 935.63208, 942.22095, 949.84448, " y="213.55, ">
+						0x5A
+				</text>
+			</g>
+		</g>
+		<path fill="none" stroke="#DAE1EC" stroke-width="1" stroke-linejoin="round" transform="translate(24 24)" d="M99.5 34L99.5 244"/>
+		<clipPath id="cl_12">
+			<rect x="124" y="24" width="1216" height="244"/>
+		</clipPath>
+		<g clip-path="url(#cl_12)">
+			<path fill="none" stroke="#AD520D" stroke-width="1.5" stroke-linejoin="round" transform="translate(24 24)" d="M520 104L820 104M520 100L520 139M820 69L820 108"/>
+			<path fill="#AD520D" transform="translate(24 24)" d="M520 104L528 99.839996L528 108.16L520 104Z"/>
+			<path fill="#AD520D" transform="translate(24 24)" d="M820 104L812 108.16L812 99.839996L820 104Z"/>
+			<path fill="white" transform="translate(24 24)" d="M653.25073 110.125L653.25073 97.875Q653.25073 97.727631 653.26526 97.580956Q653.27966 97.43428 653.30835 97.289719Q653.33716 97.145172 653.37994 97.004143Q653.42273 96.863106 653.47906 96.726936Q653.53552 96.590782 653.60498 96.460808Q653.67444 96.330826 653.75629 96.208282Q653.83813 96.085747 653.93164 95.971817Q654.02515 95.857895 654.12939 95.753677Q654.23364 95.649475 654.34753 95.555969Q654.46143 95.462479 654.58398 95.380592Q654.70654 95.298714 654.83655 95.229233Q654.96655 95.15976 655.10266 95.103363Q655.23889 95.046967 655.37988 95.004189Q655.52087 94.961403 655.66541 94.932648Q655.81 94.9039 655.95667 94.88945Q656.10339 94.875 656.25073 94.875L683.74927 94.875Q683.89661 94.875 684.04327 94.88945Q684.18994 94.903893 684.33447 94.93264Q684.47906 94.961395 684.62012 95.004181Q684.76111 95.046959 684.89728 95.103355Q685.03351 95.15976 685.16345 95.229233Q685.29346 95.298706 685.41595 95.380577Q685.53851 95.462463 685.65247 95.555962Q685.76636 95.64946 685.87061 95.75367Q685.97485 95.857887 686.0683 95.971817Q686.16174 96.085739 686.24359 96.208282Q686.32556 96.330826 686.39502 96.460808Q686.46448 96.590782 686.52087 96.726936Q686.57727 96.863106 686.62006 97.004143Q686.66284 97.14518 686.69159 97.289726Q686.7204 97.43428 686.73486 97.580948Q686.74927 97.727631 686.74927 97.875L686.74927 110.125Q686.74927 110.27238 686.7348 110.41905Q686.7204 110.56572 686.69159 110.71026Q686.66284 110.85481 686.62006 110.99585Q686.57727 111.13689 686.52087 111.27304Q686.46448 111.40921 686.39502 111.53919Q686.32556 111.66917 686.24365 111.7917Q686.1618 111.91425 686.0683 112.02818Q685.97479 112.14211 685.87054 112.24632Q685.76636 112.35053 685.6524 112.44403Q685.53845 112.53752 685.41589 112.6194Q685.29346 112.70128 685.16345 112.77076Q685.03351 112.84023 684.89728 112.89662Q684.76111 112.95303 684.62006 112.99582Q684.47906 113.0386 684.33447 113.06735Q684.18994 113.09612 684.04327 113.11055Q683.89661 113.125 683.74927 113.125L656.25073 113.125Q656.10339 113.125 655.95667 113.11056Q655.81 113.09612 655.66541 113.06735Q655.52087 113.0386 655.37988 112.99582Q655.23889 112.95303 655.10266 112.89663Q654.96655 112.84024 654.83655 112.77076Q654.70654 112.70129 654.58398 112.61941Q654.46143 112.53754 654.34753 112.44403Q654.23364 112.35054 654.12939 112.24632Q654.02515 112.14211 653.93164 112.02818Q653.83813 111.91426 653.75629 111.79171Q653.67444 111.66917 653.60492 111.53919Q653.5354 111.40921 653.479 111.27304Q653.42261 111.13689 653.37988 110.99585Q653.33716 110.85481 653.30835 110.71026Q653.27966 110.56572 653.2652 110.41905Q653.25073 110.27238 653.25073 110.125Z"/>
+			<text fill="#AD520D" transform="translate(24 24)" font-size="13" font-family="Microsoft YaHei, 微软雅黑" x="657.25073, 664.87427, 668.72095, 676.73169, " y="108.55, ">
+					5 ns
+			</text>
+		</g>
+	</g>
+</svg>

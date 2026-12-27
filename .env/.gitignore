@@ -1,0 +1,8 @@
+*
+!.gitignore
+!activate.ps1
+!verify.ps1
+!check/
+!check/Check.csproj
+!check/Program.cs
+!check/packages.lock.json
