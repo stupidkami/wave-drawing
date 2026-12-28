@@ -31,6 +31,8 @@ internal static class RobustnessTests
             ExceptionHandlers(w, alerts, hints);
             RenderGuard(w, alerts);
             ColorFallback();
+            CommandBoundaries(w);
+            ChangeRollback(w);
         }
         finally
         {
@@ -187,5 +189,90 @@ internal static class RobustnessTests
         Edit.Draw(defaults, defaultRow, 3, Level.High);
         Check(Exporter.Png(fallback, 1).SequenceEqual(Exporter.Png(defaults, 1)),
             "12 malformed row color falls back to the default color");
+        Check(File.ReadAllLines(log).Any(l => l.Contains(bad + "-same") && l.Contains("#FF222F41")),
+            "12 fallback color is logged as #AARRGGBB");
+    }
+
+    static void CommandBoundaries(MainWindow w)
+    {
+        w.Replace(Projects.Example(), null);
+        var original = w.Doc.Rows.Select(r => r.Id).ToArray();
+        w.pick = new Pick(Part.Row, w.Doc.Rows[0].Id);
+        w.Run("up");
+        Check(w.Doc.Rows.Select(r => r.Id).SequenceEqual(original) && !w.history.Dirty && !w.history.CanUndo,
+            "13 first row up is a no-op");
+
+        w.pick = new Pick(Part.Row, w.Doc.Rows[^1].Id);
+        w.Run("down");
+        Check(w.Doc.Rows.Select(r => r.Id).SequenceEqual(original) && !w.history.Dirty && !w.history.CanUndo,
+            "13 last row down is a no-op");
+
+        w.pick = new Pick(Part.Row, w.Doc.Rows[1].Id);
+        w.Run("up");
+        Check(w.Doc.Rows[0].Id == original[1] && w.Doc.Rows[1].Id == original[0],
+            "13 up swaps adjacent rows");
+        w.Run("undo");
+        Check(w.Doc.Rows.Select(r => r.Id).SequenceEqual(original) && !w.history.Dirty,
+            "13 undo restores row order after swap");
+
+        w.Replace(new Diagram(), null);
+        w.pick = new Pick();
+        w.Run("up");
+        w.Run("down");
+        Check(w.Doc.Rows.Count == 0 && !w.history.Dirty && !w.history.CanUndo,
+            "13 up and down are no-ops on an empty diagram");
+    }
+
+    static void ChangeRollback(MainWindow w)
+    {
+        w.Replace(Projects.Example(), null);
+        var original = w.Doc.Rows.Select(r => r.Id).ToArray();
+        bool threw = false;
+        try
+        {
+            w.Change(() =>
+            {
+                w.Doc.Rows.RemoveAt(0);
+                w.Doc.Duration = 99;
+                throw new InvalidOperationException("change-failure");
+            });
+        }
+        catch (InvalidOperationException) { threw = true; }
+        Check(threw, "13 Change rethrows edit failure");
+        Check(w.Doc.Rows.Select(r => r.Id).SequenceEqual(original) && w.Doc.Duration == 20 &&
+            !w.history.Dirty && !w.history.CanUndo && !w.history.CanRedo,
+            "13 failed Change restores document and undo stack");
+
+        var dir = Directory.CreateDirectory(Path.Combine("artifacts", "change-" + Guid.NewGuid().ToString("N")));
+        try
+        {
+            string file = Path.Combine(dir.FullName, "after-failure.wsketch");
+            Projects.Save(w.Doc, file);
+            var saved = Projects.Load(file);
+            Check(saved.Rows.Select(r => r.Id).SequenceEqual(original) && saved.Duration == 20,
+                "13 saving after failed Change has no partial edits");
+        }
+        finally { try { dir.Delete(true); } catch { } }
+
+        w.Replace(Projects.Example(), null);
+        w.Change(() => w.Doc.Duration = 30);
+        Check(w.history.CanUndo && w.history.Dirty, "13 valid Change is recorded");
+        var afterValid = w.Doc.Rows.Select(r => r.Id).ToArray();
+        threw = false;
+        try
+        {
+            w.Change(() =>
+            {
+                w.Doc.Rows.Clear();
+                throw new InvalidOperationException("change-failure-2");
+            });
+        }
+        catch (InvalidOperationException) { threw = true; }
+        Check(threw && w.Doc.Duration == 30 && w.Doc.Rows.Select(r => r.Id).SequenceEqual(afterValid) &&
+            w.history.CanUndo && w.history.Dirty && !w.history.CanRedo,
+            "13 failed Change preserves earlier history");
+        w.Run("undo");
+        Check(w.Doc.Duration == 20 && !w.history.Dirty && !w.history.CanUndo,
+            "13 undo still works after failed Change");
     }
 }

@@ -72,7 +72,12 @@ public partial class MainWindow
             case "duplicate":case "pasteRow":
                 Change(()=>pick=new(Part.Row,Edit.Paste(Doc,key=="duplicate"?row!:rowCopy!,index<0?Doc.Rows.Count:index+1).Id));break;
             case "up":case "down":
-                Change(()=>{Doc.Rows.RemoveAt(index);Doc.Rows.Insert(index+(key=="up"?-1:1),row!);});break;
+            {
+                int target=index+(key=="up"?-1:1);
+                if(row==null || index<0 || target<0 || target>=Doc.Rows.Count)return;
+                Change(()=>{var moved=Doc.Rows[index];Doc.Rows[index]=Doc.Rows[target];Doc.Rows[target]=moved;});
+                break;
+            }
             case "invert":Change(()=>Edit.Flip(row!));break;
             case "delete":
                 Run("Select");

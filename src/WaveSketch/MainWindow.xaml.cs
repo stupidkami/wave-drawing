@@ -184,8 +184,17 @@ public partial class MainWindow : Window
     internal void Change(Action edit)
     {
         history.Begin();
-        edit();
-        history.Commit();
+        try
+        {
+            edit();
+            history.Commit();
+        }
+        catch
+        {
+            history.Cancel();
+            UpdateDoc();
+            throw;
+        }
         UpdateDoc();
     }
 
