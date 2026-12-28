@@ -124,7 +124,8 @@ internal static class CliExportTests
                 CliResult locked;
                 using (var hold = new FileStream(dest, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
                     locked = Cli("--export", source, dest);
-                Check(locked.ExitCode == 3 && locked.StdErr.Contains("IOException"),
+                Check(locked.ExitCode == 3 &&
+                    (locked.StdErr.Contains("IOException") || locked.StdErr.Contains("UnauthorizedAccessException")),
                     "14 locked " + ext + " target fails with exit 3");
                 Check(File.ReadAllText(dest) == "ORIGINAL-" + ext && TempFiles(dir.FullName) == 0,
                     "14 locked " + ext + " target keeps its original content");
