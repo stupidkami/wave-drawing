@@ -227,6 +227,22 @@ internal static class RobustnessTests
         w.Run("down");
         Check(w.Doc.Rows.Count == 0 && !w.history.Dirty && !w.history.CanUndo,
             "13 up and down are no-ops on an empty diagram");
+
+        w.Replace(new Diagram(), null);
+        var only = Edit.Add(w.Doc, RowKind.Signal);
+        w.pick = new Pick(Part.Row, only.Id);
+        w.Run("up");
+        w.Run("down");
+        Check(w.Doc.Rows.Count == 1 && w.Doc.Rows[0].Id == only.Id && w.pick.RowId == only.Id &&
+            !w.history.Dirty && !w.history.CanUndo,
+            "13 single row up and down are no-ops");
+
+        w.Replace(Projects.Example(), null);
+        var moved = w.Doc.Rows[1].Id;
+        w.pick = new Pick(Part.Row, moved);
+        w.Run("up");
+        Check(w.Doc.Rows[0].Id == moved && w.pick.Part == Part.Row && w.pick.RowId == moved,
+            "13 selection follows the swapped row by Id");
     }
 
     static void ChangeRollback(MainWindow w)
