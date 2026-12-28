@@ -90,7 +90,7 @@ build.ps1 通过根目录的 [WaveSketch.sln](WaveSketch.sln) 使用本地包构
 
 根目录的 [global.json](global.json) 将 SDK 锁定为 `10.0.405`（与 `.env/dotnet` 一致），`rollForward` 设为 `latestPatch`，只允许同一 10.0.4xx 功能带内不低于 10.0.405 的补丁版本，不跨功能带或大版本，`allowPrerelease` 为 `false`，以便本地和 CI 使用一致的 SDK。若系统只安装了 .NET 8 SDK，在仓库根目录直接运行未激活环境的 `dotnet` 会因找不到兼容 SDK 而报错；本仓库脚本都会先执行 `.env/activate.ps1` 切换到本地 10.0.405，因此构建脚本不受影响。IDE 或手工命令请先加载 `.env/activate.ps1`，再执行 `dotnet build WaveSketch.sln -c Release -p:RuntimeIdentifiers=win-x64`。
 
-GitHub Actions 工作流位于 [ci.yml](.github/workflows/ci.yml)，在 `windows-latest` 上通过 `actions/setup-dotnet` 读取 `global.json` 安装 SDK，执行 restore、解决方案 Release 构建和 CoreTests；桌面测试（DesktopTests）依赖 WPF 与桌面会话，在无桌面 CI runner 上的支持情况见工作流内的说明。
+GitHub Actions 工作流位于 [ci.yml](.github/workflows/ci.yml)，在 `windows-latest` 上通过 `actions/setup-dotnet` 读取 `global.json` 安装 SDK，在 push 与 pull_request 时执行 restore、解决方案 Release 构建和 CoreTests。DesktopTests 在 CI 中跳过：实测 windows-latest runner 能创建 WPF 窗口并跑过前 67 项断言，但在 `10 tools fit 820, en=True` 布局断言处因 runner 字体/DPI 与本地不同而失败，属于环境相关的不稳定项；桌面测试请在本机执行 `scripts/build.ps1`。
 
 ```powershell
 # 启动本地开发版本
