@@ -510,6 +510,7 @@ public static class Lang
         ["发生错误"] = "Error",
         ["发生错误：{0}"] = "An error occurred: {0}",
         ["发生错误：{0}\n日志已写入：{1}"] = "An error occurred: {0}\nThe log was written to: {1}",
+        ["发生错误，日志：{0}"] = "Error; log: {0}",
         ["渲染失败，日志：{0}"] = "Render failed; log: {0}",
         ["渲染失败：{0}\n日志已写入：{1}"] = "Render failed: {0}\nThe log was written to: {1}",
         ["标记线间隔应为正数，每组最多 5000 条。"] = "The marker interval must be positive, with at most 5000 lines per run.",

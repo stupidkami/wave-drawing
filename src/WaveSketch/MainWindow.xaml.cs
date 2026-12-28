@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using SkiaSharp;
 using SkiaSharp.Views.Desktop;
 using static WaveSketch.Lang;
@@ -41,6 +42,7 @@ public partial class MainWindow : Window
             return 0;
         }
         var app=new Application();
+        CrashGuard.Install(app);
         Lang.Set(EnglishSaved());
         var window=new MainWindow();
         if(!File.Exists(Settings))window.ShowThemePrompt();
@@ -54,7 +56,7 @@ public partial class MainWindow : Window
         ApplyText();
         Width=Math.Min(Width,SystemParameters.WorkArea.Width);
         Height=Math.Min(Height,SystemParameters.WorkArea.Height);
-        Theme(File.Exists(Settings) && File.ReadAllText(Settings)=="dark");
+        Theme(ReadSetting(Settings)=="dark");
         PickLight.Click+=(_,_)=>ApplyTheme(false);
         PickDark.Click+=(_,_)=>ApplyTheme(true);
         BuildTools();
@@ -104,25 +106,79 @@ public partial class MainWindow : Window
         FirstRun.Visibility=Visibility.Collapsed;
         Refresh("",false);
         if(!remember)return;
-        Directory.CreateDirectory(Path.GetDirectoryName(Settings)!);
-        File.WriteAllText(Settings,dark?"dark":"light");
+        WriteSetting(Settings,dark?"dark":"light");
+    }
+
+    // Startup and theme switching must survive an unreadable or unwritable settings file.
+    internal static string? ReadSetting(string path)
+    {
+        try { return File.Exists(path) ? File.ReadAllText(path).Trim() : null; }
+        catch(Exception ex)
+        {
+            AppLog.Warn("设置",$"无法读取设置 {path}：{ex.Message}");
+            return null;
+        }
+    }
+
+    internal static void WriteSetting(string path,string value)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path,value);
+        }
+        catch(Exception ex)
+        {
+            AppLog.Warn("设置",$"无法写入设置 {path}：{ex.Message}");
+        }
     }
 
     void Paint(object? sender, SKPaintSurfaceEventArgs e)
+        => PaintSurface(e.Surface.Canvas,e.Info.Width,e.Info.Height);
+
+    bool renderErrorShown;
+
+    // A paint failure must never escape the render loop. Log it once, keep the
+    // canvas restored and point the user at the log instead of crashing again.
+    internal void PaintSurface(SKCanvas canvas,float pixelWidth,float pixelHeight)
     {
-        var c=e.Surface.Canvas;
-        c.Save();
-        c.Scale(e.Info.Width/W,e.Info.Height/H);
-        SKPoint? pointer=null;
-        if(Surface.IsMouseOver && tool==Tool.Select && !measuring && drag is "" or "edge"){
-            var p=Mouse.GetPosition(Surface);
-            pointer=new SKPoint((float)p.X,(float)p.Y);
+        try { Render(canvas,pixelWidth,pixelHeight); }
+        catch(Exception ex)
+        {
+            var report=CrashGuard.Report("渲染",ex,notify:false);
+            if(!report.First)return;
+            if(report.Log!=null)
+            {
+                Info(T("渲染失败，日志：{0}",report.Log));
+                if(!renderErrorShown)
+                {
+                    renderErrorShown=true;
+                    Dispatcher.BeginInvoke(DispatcherPriority.Background,
+                        new Action(()=>CrashGuard.Notify(T("渲染失败：{0}\n日志已写入：{1}",ex.Message,report.Log),report.Log)));
+                }
+            }
+            else Info(T("渲染失败：{0}",ex.Message));
         }
-        Painter.Draw(c,Doc,view,W,H,dark,pick,pointer);
-        DrawHandles(c);
-        DrawPreview(c);
-        DrawMeasurement(c);
-        c.Restore();
+    }
+
+    void Render(SKCanvas c,float pixelWidth,float pixelHeight)
+    {
+        if(W<=0 || H<=0)return;
+        int saved=c.Save();
+        try
+        {
+            c.Scale(pixelWidth/W,pixelHeight/H);
+            SKPoint? pointer=null;
+            if(Surface.IsMouseOver && tool==Tool.Select && !measuring && drag is "" or "edge"){
+                var p=Mouse.GetPosition(Surface);
+                pointer=new SKPoint((float)p.X,(float)p.Y);
+            }
+            Painter.Draw(c,Doc,view,W,H,dark,pick,pointer);
+            DrawHandles(c);
+            DrawPreview(c);
+            DrawMeasurement(c);
+        }
+        finally { c.RestoreToCount(saved); }
     }
 
     internal void Change(Action edit)
@@ -206,5 +262,5 @@ public partial class MainWindow : Window
         VScroll.Value=0;
     }
 
-    void Info(string msg) => Status.Text=msg;
+    internal void Info(string msg) => Status.Text=msg;
 }

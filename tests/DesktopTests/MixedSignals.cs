@@ -9,7 +9,7 @@ partial class DesktopTests
         AnalogRendering();
         ScriptRendering();
 
-        const string file = "examples/混合信号.wsketch";
+        const string file = "artifacts/混合信号.wsketch";
         Projects.Save(MixedExample.Create(), file);
         w.Replace(Projects.Load(file), null);
         Frame();
@@ -23,8 +23,8 @@ partial class DesktopTests
         Pic("mixed-dark");
         w.ApplyTheme(false, false);
         w.Refresh();
-        Exporter.Write(D, "examples/混合信号.svg");
-        var svg = File.ReadAllText("examples/混合信号.svg");
+        Exporter.Write(D, "artifacts/混合信号.svg");
+        var svg = File.ReadAllText("artifacts/混合信号.svg");
         Check(svg.Contains("<path") && !svg.Contains("<image") && svg.Contains("0xBF") &&
             svg.Contains("IN") && !svg.Contains("_{") && svg.Contains("1.65 V"), "10 mixed diagram exports as vectors and formatted labels");
 

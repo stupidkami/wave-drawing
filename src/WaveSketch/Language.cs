@@ -8,8 +8,7 @@ public partial class MainWindow
     static readonly string LanguageFile = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WaveSketch", "language");
 
-    internal static bool EnglishSaved() =>
-        File.Exists(LanguageFile) && File.ReadAllText(LanguageFile).Trim() == "en";
+    internal static bool EnglishSaved() => ReadSetting(LanguageFile) == "en";
 
     // Labels that live in the XAML need refreshing whenever the language changes.
     void ApplyText()
@@ -44,10 +43,7 @@ public partial class MainWindow
     internal void ApplyLanguage(bool english,bool remember=true)
     {
         if (!Lang.Set(english)) return;
-        if(remember){
-            Directory.CreateDirectory(Path.GetDirectoryName(LanguageFile)!);
-            File.WriteAllText(LanguageFile, english ? "en" : "zh");
-        }
+        if(remember) WriteSetting(LanguageFile, english ? "en" : "zh");
         ApplyText();
         RebuildTools();
         TimeText.Text = T("时间  —");

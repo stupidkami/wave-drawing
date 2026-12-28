@@ -221,6 +221,10 @@ void Diagnostics()
     string? previous = AppLog.LogDirectory;
     try
     {
+        AppLog.LogDirectory = null;
+        string defaultLog = AppLog.FileFor(new DateTime(2026, 1, 2));
+        Check(Path.GetFileName(defaultLog) == "2026-01-02.log" &&
+            defaultLog.Contains(Path.Combine("WaveSketch", "logs")), "default log folder is WaveSketch/logs");
         AppLog.LogDirectory = dir;
         Exception caught;
         try { throw new InvalidOperationException("boom-诊断"); }

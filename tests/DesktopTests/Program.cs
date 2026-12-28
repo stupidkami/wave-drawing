@@ -94,16 +94,16 @@ partial class DesktopTests
             w.Run("fit");Pic("reopened");
             w.Replace(Projects.Example(),null);w.Run("fit");w.Down(40,Y(0));w.Up();
             Pic("sample");Pic("scale125",1.25);Pic("scale150",1.50);
-            Directory.CreateDirectory("examples");
-            Projects.Save(D,"examples/建立时间 2ns.wsketch");
+            Directory.CreateDirectory("artifacts");
+            Projects.Save(D,"artifacts/建立时间 2ns.wsketch");
             w.Change(()=>{D.Rows[1].Edges[0].Time=7;D.Rows[0].Period=12;});
-            foreach(string ext in new[]{"png","pdf","svg"})Exporter.Write(D,"examples/修改后 5ns."+ext);
-            var svg=File.ReadAllText("examples/修改后 5ns.svg");
+            foreach(string ext in new[]{"png","pdf","svg"})Exporter.Write(D,"artifacts/修改后 5ns."+ext);
+            var svg=File.ReadAllText("artifacts/修改后 5ns.svg");
             Check(svg.Contains("<path") && !svg.Contains("<image"),"08 SVG keeps real vector paths");
             Check(svg.Contains("地址") && svg.Contains("5 ns"),"08 SVG keeps Chinese labels");
-            var pdf=File.ReadAllBytes("examples/修改后 5ns.pdf");
+            var pdf=File.ReadAllBytes("artifacts/修改后 5ns.pdf");
             Check(pdf.Length>2000 && pdf[0]=='%' && pdf[1]=='P' && pdf[2]=='D' && pdf[3]=='F',"08 PDF document");
-            var png=File.ReadAllBytes("examples/修改后 5ns.png");
+            var png=File.ReadAllBytes("artifacts/修改后 5ns.png");
             Check(png[0]==0x89 && png[1]=='P' && png[2]=='N' && png[3]=='G',"08 PNG signature");
 
             // Fixed text in the header strip must survive the ruler clip in both the
@@ -152,6 +152,7 @@ partial class DesktopTests
             w.ApplyLanguage(false,false);
             Frame();
             Check(w.Brand.Text=="时序画板" && w.PropTitle.Text=="全图设置","09 chinese restored");
+            RobustnessTests.Run(w);
             WindowTests.Run(w);
             return 0;
         }
