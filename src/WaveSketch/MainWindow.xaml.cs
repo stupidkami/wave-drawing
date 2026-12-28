@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -33,13 +34,37 @@ public partial class MainWindow : Window
         _ => "标记线"
     });
 
+    internal const string ExportUsage = "用法：WaveSketch --export <源工程.wsketch> <目标.png|.svg|.pdf>";
+
+    // Console encoding follows the console code page when attached; CLI output
+    // is written as UTF-8 so redirected callers always get the same bytes.
+    static void ExportError(string message)
+    {
+        using var output = Console.OpenStandardError();
+        byte[] bytes = Encoding.UTF8.GetBytes(message + Environment.NewLine);
+        output.Write(bytes, 0, bytes.Length);
+    }
+
     [STAThread]
     static int Main(string[] args)
     {
-        if (args is ["--export",var source,var dest])
+        if (args.Contains("--export"))
         {
-            Exporter.Write(Projects.Load(source),dest);
-            return 0;
+            if (args is not ["--export",var source,var dest])
+            {
+                ExportError(ExportUsage);
+                return 2;
+            }
+            try
+            {
+                Exporter.Write(Projects.Load(source),dest);
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                ExportError($"导出失败：{ex.GetType().Name}：{ex.Message.ReplaceLineEndings(" ")}");
+                return 3;
+            }
         }
         var app=new Application();
         CrashGuard.Install(app);

@@ -6,27 +6,39 @@ public static class Exporter
     public static void Write(Diagram d, string path, int scale = 2)
     {
         var page = new Page(d);
-        switch (Path.GetExtension(path).ToLowerInvariant())
+        string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
         {
-            case ".png":
-                File.WriteAllBytes(path, page.Png(scale));
-                break;
-            case ".svg":
-                using (var stream = File.Create(path))
-                using (var canvas = SKSvgCanvas.Create(new SKRect(0, 0, page.Width, page.Height), stream))
-                    page.Render(canvas, 1);
-                break;
-            case ".pdf":
-                const float points = 72f / 96f;
-                using (var pdf = SKDocument.CreatePdf(path))
-                {
-                    page.Render(pdf.BeginPage(page.Width * points, page.Height * points), points);
-                    pdf.EndPage();
-                    pdf.Close();
-                }
-                break;
-            default:
-                throw new ArgumentException(Lang.T("请选择 PNG、SVG 或 PDF 格式。"));
+            switch (Path.GetExtension(path).ToLowerInvariant())
+            {
+                case ".png":
+                    File.WriteAllBytes(temp, page.Png(scale));
+                    break;
+                case ".svg":
+                    using (var stream = File.Create(temp))
+                    {
+                        using (var canvas = SKSvgCanvas.Create(new SKRect(0, 0, page.Width, page.Height), stream))
+                            page.Render(canvas, 1);
+                        stream.Flush(true);
+                    }
+                    break;
+                case ".pdf":
+                    const float points = 72f / 96f;
+                    using (var pdf = SKDocument.CreatePdf(temp))
+                    {
+                        page.Render(pdf.BeginPage(page.Width * points, page.Height * points), points);
+                        pdf.EndPage();
+                        pdf.Close();
+                    }
+                    break;
+                default:
+                    throw new ArgumentException(Lang.T("请选择 PNG、SVG 或 PDF 格式。"));
+            }
+            File.Move(temp, path, overwrite: true);
+        }
+        finally
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); } catch { }
         }
     }
 
