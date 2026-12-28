@@ -99,13 +99,49 @@ internal static class WindowTests
         swatch.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Check(w.Doc.Rows[0].Color=="#2659B8","10 palette selection");
         w.Run("undo");Frame();
+        // 布局不变量而非绝对像素宽度：字体与 DPI 只影响字符宽度，
+        // 可见工具必须在容器内、按顺序互不重叠，隐藏工具必须由“更多”入口承载。
+        void CheckToolbar(string label)
+        {
+            w.UpdateLayout();
+            var problems=new List<string>();
+            void Require(bool ok,string reason){if(!ok)problems.Add(reason);}
+            double tolerance=1/Math.Max(VisualTreeHelper.GetDpi(w).DpiScaleX,0.1)+0.01;
+            double space=w.CommandSpace.ActualWidth,height=w.CommandSpace.ActualHeight;
+            var boxes=w.Commands.Children.OfType<Border>().ToList();
+            Require(boxes.Count>1,"commands toolbar is missing tools");
+            var visible=new List<(int Index,double Left,double Right)>();
+            for(int i=0;i<boxes.Count;i++){
+                if(boxes[i].Visibility!=Visibility.Visible)continue;
+                var box=boxes[i];
+                var start=box.TransformToAncestor(w.CommandSpace).Transform(new Point(0,0));
+                var end=box.TransformToAncestor(w.CommandSpace).Transform(new Point(box.ActualWidth,box.ActualHeight));
+                if(start.X<-tolerance || end.X>space+tolerance || start.Y<-tolerance || end.Y>height+tolerance)
+                    problems.Add($"tool {i} clipped ({start.X:F1},{start.Y:F1})-({end.X:F1},{end.Y:F1}) in {space:F1}x{height:F1}");
+                visible.Add((i,start.X,end.X));
+            }
+            Require(visible.Count>0,"no visible command tool");
+            for(int i=1;i<visible.Count;i++){
+                Require(visible[i].Index>visible[i-1].Index,$"tool order broken at {visible[i-1].Index}->{visible[i].Index}");
+                Require(visible[i].Left>=visible[i-1].Right-tolerance,$"tools {visible[i-1].Index} and {visible[i].Index} overlap");
+            }
+            Require(boxes[0].Visibility==Visibility.Visible,"primary tool hidden");
+            bool anyHidden=boxes.Take(boxes.Count-1).Any(b=>b.Visibility!=Visibility.Visible);
+            Require((boxes[^1].Visibility==Visibility.Visible)==anyHidden,"overflow menu does not match hidden tools");
+            if(w.Header.IsVisible){
+                var root=(FrameworkElement)w.Content;
+                var left=w.Actions.TransformToAncestor(root).Transform(new Point(0,0)).X;
+                var right=w.Actions.TransformToAncestor(root).Transform(new Point(w.Actions.ActualWidth,0)).X;
+                Require(left>=-tolerance && right<=root.ActualWidth+tolerance,
+                    $"header actions outside window ({left:F1}..{right:F1} vs {root.ActualWidth:F1})");
+            }
+            Check(problems.Count==0,problems.Count==0?label:$"{label}: {string.Join("; ",problems)}");
+        }
         foreach(var en in new[]{true,false}){
             w.ApplyLanguage(en,false);
             foreach(double width in new double[]{820,1024,1130,1280,1440}){
                 w.Width=width;Frame();
-                Check(w.Commands.DesiredSize.Width<=w.CommandSpace.ActualWidth+1 &&
-                    w.Actions.TransformToAncestor((Visual)w.Content).Transform(new Point(w.Actions.ActualWidth,0)).X<=w.ActualWidth,
-                    $"10 tools fit {width}, en={en}");
+                CheckToolbar($"10 tools fit {width}, en={en}");
                 if(width==820 && en)Screenshot("english-small");
             }
         }
@@ -115,7 +151,7 @@ internal static class WindowTests
         w.Run("compact");Frame();
         Check(w.Header.IsVisible && w.Actions.IsVisible,"11 restore two rows");
         w.Run("compact");w.ApplyLanguage(true,false);w.Width=820;Frame();
-        Check(w.Commands.DesiredSize.Width<=w.CommandSpace.ActualWidth+1,"11 compact English tools fit");
+        CheckToolbar("11 compact English tools fit");
         Screenshot("compact-en");
         w.ApplyLanguage(false,false);w.Run("compact");
         w.Run("cropSettings");Frame();
