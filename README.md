@@ -86,7 +86,11 @@ dotnet --version
 .\scripts\smoke.ps1
 ```
 
-build.ps1 使用本地包构建并运行核心、桌面测试，生成截图和样例。publish.ps1 发布到全新时间戳目录，复制 EXE 并生成便携 ZIP。smoke.ps1 从独立路径验证 EXE 和 ZIP，不修改全局 PATH 或网络设置。构建与发布脚本默认使用本地包，增加 -Online 参数可从 NuGet 还原。源码包不包含 SDK，如在另一台机器重建，可将 Windows x64 的 .NET 10 SDK 解压至 .env/dotnet，先创建 .env/temp、.env/nuget、.env/cache 三个目录，再用 -Online 构建和发布。
+build.ps1 通过根目录的 [WaveSketch.sln](WaveSketch.sln) 使用本地包构建并运行核心、桌面测试，生成截图和样例；解决方案包含 Core、Rendering、WaveSketch、CoreTests 和 DesktopTests 五个项目，构建时传入 `-p:RuntimeIdentifiers=win-x64` 以保持与仓库内 `packages.lock.json` 的 win-x64 锁定项一致。publish.ps1 发布到全新时间戳目录，复制 EXE 并生成便携 ZIP。smoke.ps1 从独立路径验证 EXE 和 ZIP，不修改全局 PATH 或网络设置。构建与发布脚本默认使用本地包，增加 -Online 参数可从 NuGet 还原。源码包不包含 SDK，如在另一台机器重建，可将 Windows x64 的 .NET 10 SDK 解压至 .env/dotnet，先创建 .env/temp、.env/nuget、.env/cache 三个目录，再用 -Online 构建和发布。
+
+根目录的 [global.json](global.json) 将 SDK 锁定为 `10.0.405`（与 `.env/dotnet` 一致），`rollForward` 设为 `latestPatch`，只允许同一 10.0.4xx 功能带内不低于 10.0.405 的补丁版本，不跨功能带或大版本，`allowPrerelease` 为 `false`，以便本地和 CI 使用一致的 SDK。若系统只安装了 .NET 8 SDK，在仓库根目录直接运行未激活环境的 `dotnet` 会因找不到兼容 SDK 而报错；本仓库脚本都会先执行 `.env/activate.ps1` 切换到本地 10.0.405，因此构建脚本不受影响。IDE 或手工命令请先加载 `.env/activate.ps1`，再执行 `dotnet build WaveSketch.sln -c Release -p:RuntimeIdentifiers=win-x64`。
+
+GitHub Actions 工作流位于 [ci.yml](.github/workflows/ci.yml)，在 `windows-latest` 上通过 `actions/setup-dotnet` 读取 `global.json` 安装 SDK，执行 restore、解决方案 Release 构建和 CoreTests；桌面测试（DesktopTests）依赖 WPF 与桌面会话，在无桌面 CI runner 上的支持情况见工作流内的说明。
 
 ```powershell
 # 启动本地开发版本
