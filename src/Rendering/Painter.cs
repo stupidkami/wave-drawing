@@ -97,7 +97,9 @@ internal sealed partial class Frame(SKCanvas c, Diagram d, Viewport v, float wid
     void Line(float x1, float y1, float x2, float y2, SKColor color, float size = 1, bool dashed = false)
         => c.DrawLine(x1, y1, x2, y2, Stroke(color, size, dashed));
 
-    static SKColor Color(string hex, SKColor fallback) => hex.Length == 0 ? fallback : SKColor.Parse(hex);
+    static SKColor Color(string hex, SKColor fallback,
+        [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(hex))] string field = "color")
+        => ColorParser.Parse(hex, fallback, field);
 
     void Text(string text, float x, float y, SKColor color, float size, SKTextAlign align = SKTextAlign.Center,
         float available = float.PositiveInfinity, bool bold = false, bool italic = false)

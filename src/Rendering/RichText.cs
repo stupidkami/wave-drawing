@@ -96,7 +96,7 @@ internal sealed partial class Frame
             // A light, solid segment can be its own background. Keep the original
             // dark caption on it instead of treating it like the surrounding canvas.
             bool lightFill = !seg.Hatch && seg.Fill != "" &&
-                Brightness(SKColor.Parse(seg.Fill)) * seg.FillOpacity / 100 > 140;
+                Brightness(ColorParser.Parse(seg.Fill, color, "segment.fill")) * seg.FillOpacity / 100 > 140;
             caption = lightFill
                 ? Color(style.Color, Color(seg.Color, Color(row.Color, new SKColor(34, 47, 65))))
                 : VisibleColor(caption, 188);

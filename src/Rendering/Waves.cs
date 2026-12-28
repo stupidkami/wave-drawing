@@ -56,7 +56,9 @@ internal sealed partial class Frame
             if (x-h > stop || next < d.NameWidth) return;
             var shape = local?.Shape ?? row.Shape;
             var effect = local?.Effect ?? row.Effect;
-            var shade = local is { Color.Length: > 0 } ? VisibleColor(SKColor.Parse(local.Color)) : color;
+            var shade = local is { Color.Length: > 0 }
+                ? VisibleColor(ColorParser.Parse(local.Color, color, "clockOverride.color"))
+                : color;
             float delta = LevelY(row,to,y) - LevelY(row,from,y);
             bool focus = pick.Part==Part.ClockEdge && pick.RowId==row.Id && pick.Cycle==i && pick.Falling==fall;
             Rail(row,x+h,r,LevelY(row,to,y),color,row.Dashed,row.Noise,effect,2*h,delta);
@@ -109,11 +111,12 @@ internal sealed partial class Frame
             if (x - half > width) break;
             float l = x + half, r = Boundary(i+1) - Offset(i+1);
             bool chosen = pick.Id == seg.Id && pick.Part == Part.Segment;
-            var lineColor = seg.Color == "" ? color : VisibleColor(SKColor.Parse(seg.Color));
+            var lineColor = seg.Color == "" ? color
+                : VisibleColor(ColorParser.Parse(seg.Color, color, "segment.color"));
             bool dashed = seg.Dashed ?? row.Dashed;
             if (seg.Hatch) Hatch(l,r,y,lineColor,seg);
             else if (seg.Fill != "")
-                c.DrawRect(l,y-Half,r-l,d.Height,Fill(SegmentFill(SKColor.Parse(seg.Fill),seg)));
+                c.DrawRect(l,y-Half,r-l,d.Height,Fill(SegmentFill(ColorParser.Parse(seg.Fill, lineColor, "segment.fill"),seg)));
             else if (row.Kind == RowKind.Signal && seg.Value == Level.HL)
                 c.DrawRect(l,y-Half,r-l,d.Height,Fill(lineColor.WithAlpha(44)));
             if (chosen)
