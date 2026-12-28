@@ -153,6 +153,7 @@ partial class DesktopTests
             Frame();
             Check(w.Brand.Text=="时序画板" && w.PropTitle.Text=="全图设置","09 chinese restored");
             RobustnessTests.Run(w);
+            CliExportTests.Run();
             WindowTests.Run(w);
             return 0;
         }
