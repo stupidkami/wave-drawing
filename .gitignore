@@ -5,3 +5,8 @@ release/
 *.user
 *.tmp
 .vs/
+/debug.log
+
+# examples/ 只跟踪 .wsketch 工程源文件，导出的 png/svg/pdf 等产物不入库
+examples/*
+!examples/*.wsketch
