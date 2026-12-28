@@ -215,6 +215,123 @@ void Files()
     }
 }
 
+void Diagnostics()
+{
+    var dir = Path.Combine(Path.GetTempPath(), "WaveSketch 日志 " + Guid.NewGuid().ToString("N"));
+    string? previous = AppLog.LogDirectory;
+    try
+    {
+        AppLog.LogDirectory = dir;
+        Exception caught;
+        try { throw new InvalidOperationException("boom-诊断"); }
+        catch (Exception ex) { caught = ex; }
+        string? log = AppLog.Write("测试", caught);
+        Check(log != null && File.Exists(log));
+        Check(Path.GetFileName(log!) == $"{DateTime.Now:yyyy-MM-dd}.log");
+        var text = File.ReadAllText(log!);
+        Check(text.Contains("[测试]") && text.Contains("InvalidOperationException") && text.Contains("boom-诊断"));
+        Check(text.Contains("Program"));
+
+        string? warn = AppLog.WarnOnce("颜色", "key-1", "invalid color #XYZ");
+        Check(warn == log && File.ReadAllText(log!).Contains("invalid color #XYZ"));
+        int lines = File.ReadAllLines(log!).Length;
+        Check(AppLog.WarnOnce("颜色", "key-1", "invalid color #XYZ") == null);
+        Check(File.ReadAllLines(log!).Length == lines);
+
+        string blocker = Path.Combine(dir, "blocker");
+        File.WriteAllText(blocker, "x");
+        AppLog.LogDirectory = Path.Combine(blocker, "logs");
+        Check(AppLog.Write("测试", new Exception("cannot write")) == null);
+        Check(AppLog.Warn("测试", "cannot write") == null);
+    }
+    finally
+    {
+        AppLog.LogDirectory = previous;
+        try { Directory.Delete(dir, true); } catch { }
+    }
+}
+
+void ColorValidation()
+{
+    string? FindExample(string name)
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+        {
+            string candidate = Path.Combine(dir.FullName, "examples", name);
+            if (File.Exists(candidate)) return candidate;
+        }
+        return null;
+    }
+
+    var temp = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "WaveSketch 颜色 " + Guid.NewGuid().ToString("N")));
+    string file = Path.Combine(temp.FullName, "valid.wsketch");
+    string bad = Path.Combine(temp.FullName, "bad.wsketch");
+    try
+    {
+        var d = Projects.Example();
+        d.LightColors.Background = "#aabbcc";
+        d.DarkColors.Wave = "#80AABBCC";
+        d.Rows[0].Color = "#10786A";
+        d.Rows[0].NameColor = "#123456";
+        d.Rows[0].Initial.Fill = "#FFEEDDCC";
+        d.Rows[0].Initial.TextStyle.Color = "#0F0F0F";
+        d.Rows[1].Edges[0].Color = "#ABCDEF";
+        d.Notes[0].Color = "#112233";
+        d.Notes[0].TextColor = "#445566";
+        d.Rows[0].ClockOverrides.Add(new ClockOverride { Cycle = 1, Color = "#778899" });
+        Projects.Save(d, file);
+        var copy = Projects.Load(file);
+        Check(copy.LightColors.Background == "#aabbcc" && copy.DarkColors.Wave == "#80AABBCC");
+        Check(copy.Rows[0].Initial.Fill == "#FFEEDDCC" && copy.Rows[0].Initial.TextStyle.Color == "#0F0F0F");
+        Check(copy.Notes[0].TextColor == "#445566" && copy.Rows[0].ClockOverrides[0].Color == "#778899");
+
+        var cases = new (string Name, Action<Diagram> Break)[]
+        {
+            ("light background", x => x.LightColors.Background = "red"),
+            ("dark grid", x => x.DarkColors.Grid = "#12345"),
+            ("row color", x => x.Rows[0].Color = "#GGGGGG"),
+            ("row name color", x => x.Rows[0].NameColor = "2659B8"),
+            ("initial color", x => x.Rows[0].Initial.Color = "#1234567"),
+            ("edge fill", x => x.Rows[1].Edges[0].Fill = " #123456"),
+            ("caption color", x => x.Rows[1].Edges[0].TextStyle.Color = "#12 3456"),
+            ("clock override color", x => x.Rows[0].ClockOverrides.Add(new ClockOverride { Cycle = 1, Color = "#1234" })),
+            ("note color", x => x.Notes[0].Color = "blue"),
+            ("note text color", x => x.Notes[0].TextColor = "#FFFFFFFFF"),
+        };
+        foreach (var (name, breakIt) in cases)
+        {
+            var broken = Projects.Example();
+            breakIt(broken);
+            try { Projects.Save(broken, bad); throw new Exception("Invalid color saved: " + name); }
+            catch (InvalidDataException ex) { Check(ex.Message.Contains("颜色格式无效")); }
+            Check(!File.Exists(bad));
+        }
+
+        var json = File.ReadAllText(file);
+        var tree = JsonNode.Parse(json)!;
+        tree["rows"]![0]!["nameColor"] = "not-a-color";
+        File.WriteAllText(bad, tree.ToString());
+        try { Projects.Load(bad); throw new Exception("Invalid color loaded"); }
+        catch (InvalidDataException ex) { Check(ex.Message.Contains("颜色格式无效")); }
+
+        // Existing schemaVersion=1 files must still load and round-trip.
+        foreach (var name in new[] { "建立时间 2ns.wsketch", "混合信号.wsketch" })
+        {
+            string? source = FindExample(name);
+            if (source == null) continue;
+            var example = Projects.Load(source);
+            Projects.Save(example, bad);
+            var reloaded = Projects.Load(bad);
+            Check(reloaded.SchemaVersion == 1 && reloaded.Rows.Count == example.Rows.Count &&
+                reloaded.Notes.Count == example.Notes.Count);
+        }
+    }
+    finally
+    {
+        try { temp.Delete(true); } catch { }
+    }
+}
+
 void Stress()
 {
     var d = new Diagram { Duration = 120 };
@@ -239,7 +356,7 @@ void Stress()
     Console.WriteLine($"100 rows / 10,000 edges. 1000 model drag steps + commit {edit:F1} ms, undo {timer.Elapsed.TotalMilliseconds-edit:F1} ms");
 }
 
-foreach (Action test in new Action[] { Rows, Pulses, Coordinates, Anchors, UndoRedo, Files, Stress })
+foreach (Action test in new Action[] { Rows, Pulses, Coordinates, Anchors, UndoRedo, Files, Diagnostics, ColorValidation, Stress })
 {
     test();
     Console.WriteLine($"PASS {test.Method.Name}");

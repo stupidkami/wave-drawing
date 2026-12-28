@@ -76,36 +76,88 @@ public static class Projects
                 throw new InvalidDataException(Lang.T("对象标识为空或重复。"));
         }
 
+        void Color(string? value, string field)
+        {
+            if (ValidColor(value)) return;
+            throw new InvalidDataException(Lang.T("颜色格式无效：{0}（{1}）。", field, value ?? "null"));
+        }
+        void CheckChart(ChartColors? colors, string path)
+        {
+            if (colors == null)
+            {
+                Color(null, path);
+                return;
+            }
+            Color(colors.Background, path + ".background");
+            Color(colors.Wave, path + ".wave");
+            Color(colors.Text, path + ".text");
+            Color(colors.Grid, path + ".grid");
+            Color(colors.Accent, path + ".accent");
+            Color(colors.Selection, path + ".selection");
+        }
+        void CheckSegment(Segment? segment, string path)
+        {
+            if (segment == null) return;
+            Color(segment.Color, path + ".color");
+            Color(segment.Fill, path + ".fill");
+            Color(segment.TextStyle?.Color, path + ".textStyle.color");
+        }
+
+        CheckChart(d.LightColors, "lightColors");
+        CheckChart(d.DarkColors, "darkColors");
+
+        int rowIndex = 0;
         foreach (var row in d.Rows)
         {
             if (row == null || row.Period is <= 0 or > 1_000_000 || row.Duty is <= 0 or >= 100 ||
                 row.Initial.Time != 0 || row.FontSize <= 0)
                 throw new InvalidDataException(Lang.T("信号行或时钟参数无效。"));
+            Color(row.Color, $"rows[{rowIndex}].color");
+            Color(row.NameColor, $"rows[{rowIndex}].nameColor");
+            CheckSegment(row.Initial, $"rows[{rowIndex}].initial");
             Register(row.Id);
             rows.Add(row.Id);
             Register(row.Initial.Id);
             decimal last = 0;
+            int edgeIndex = 0;
             foreach (var edge in row.Edges)
             {
                 if (edge == null || edge.Time <= last || edge.Time >= d.Duration || edge.FontSize <= 0)
                     throw new InvalidDataException(Lang.T("“{0}”的跳变顺序、时刻或字号无效。", row.Name));
+                CheckSegment(edge, $"rows[{rowIndex}].edges[{edgeIndex}]");
                 Register(edge.Id);
                 edges.Add(edge.Id, row.Id);
                 last = edge.Time;
+                edgeIndex++;
             }
+            int overrideIndex = 0;
+            foreach (var over in row.ClockOverrides)
+            {
+                if (over != null) Color(over.Color, $"rows[{rowIndex}].clockOverrides[{overrideIndex}].color");
+                overrideIndex++;
+            }
+            rowIndex++;
         }
+        int noteIndex = 0;
         foreach (var n in d.Notes)
         {
             if (n == null || n.Kind == Tool.Select || n.Size <= 0)
                 throw new InvalidDataException(Lang.T("标注类型或字号无效。"));
+            Color(n.Color, $"notes[{noteIndex}].color");
+            Color(n.TextColor, $"notes[{noteIndex}].textColor");
             Register(n.Id);
             if ((n.Scope is Guid scope && !rows.Contains(scope)) || !Valid(n.A) || !Valid(n.B))
                 throw new InvalidDataException(Lang.T("标注引用的信号或跳变不存在。"));
+            noteIndex++;
         }
         bool Valid(Anchor a) =>
             (a.RowId == null || rows.Contains(a.RowId.Value)) &&
             (a.EdgeId == null || (edges.TryGetValue(a.EdgeId.Value, out var id) && a.RowId == id));
     }
+
+    static bool ValidColor(string? value) =>
+        value != null && (value.Length == 0 ||
+            (value.Length is 7 or 9 && value[0] == '#' && value.Skip(1).All(Uri.IsHexDigit)));
 
     public static Diagram Example()
     {
