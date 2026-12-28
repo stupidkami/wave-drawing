@@ -1,12 +1,12 @@
 # 时序画板 WaveSketch 2.1
 
-Windows x64 中文时序图编辑器。双击 [WaveSketch.exe](release/WaveSketch.exe) 就能新建工程。无需登录，也无需运行 .env 中的开发脚本。若选择[便携版](release/WaveSketch-portable-win-x64.zip)，请先完整解压，保留同目录下的库文件，再启动其中的 WaveSketch.exe。
+Windows x64 中文时序图编辑器。前往 [GitHub Releases](https://github.com/stupidkami/wave-drawing/releases/latest) 下载单文件版 [WaveSketch.exe](https://github.com/stupidkami/wave-drawing/releases/latest/download/WaveSketch.exe)，双击就能新建工程。无需登录，也无需运行 .env 中的开发脚本。若选择[便携版 ZIP](https://github.com/stupidkami/wave-drawing/releases/latest/download/WaveSketch-portable-win-x64.zip)，请先完整解压，保留同目录下的库文件，再启动其中的 WaveSketch.exe。
 
 ## 从混合信号开始
 
 在空白画布上点“混合信号示例”，或用 Ctrl+O 打开 [混合信号.wsketch](examples/混合信号.wsketch)。这张 24 ns 的图展示了差分模拟输入、转换触发、忙信号、数据就绪、8 位总线和读时钟之间的关系。示例中的 ADC 数值仅供练习绘图。
 
-![混合信号示例和时钟属性](artifacts/mixed.png)
+![混合信号示例和时钟属性](docs/images/mixed.png)
 
 - 按 M，点击总线 9 ns 处的交叉点，再点击 RD_CLK 的 11 ns 上升沿，查看 2 ns 时间差。再点一次可重新测量，Esc 退出。临时游标不参与保存、撤销和导出。若需在图上保留标注，请用“建立”或“保持”。
 - 按 Ctrl+F 输入 CLK，按 Enter 或 Shift+Enter 在 CLK 和 RD_CLK 之间切换，Esc 收起查找栏。按 F 把完整时间范围放入可见区域，滚轮仍可查看较下方的信号。
@@ -21,7 +21,7 @@ Windows x64 中文时序图编辑器。双击 [WaveSketch.exe](release/WaveSketc
 3. 用 Ctrl+Shift+S 另存为新工程。用“导出”选择 PNG、SVG 或 PDF。导出会使用当前画面中的编辑，即使它尚未保存到工程。
 4. 用 Ctrl+N 新建，点工具栏“信号”从低电平开始绘图。点空白处或工具栏设置按钮可调整总时长、吸附步长和信号间距。
 
-![已选中时钟的示例工程](artifacts/sample.png)
+![已选中时钟的示例工程](docs/images/sample.png)
 
 ## 布局与属性
 
