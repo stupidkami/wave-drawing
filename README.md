@@ -101,3 +101,7 @@ dotnet run --project src/WaveSketch -c Release --no-restore
 - [测试记录](测试记录.md)列出通过项和未验证条件。测试源代码位于 [tests](tests/)。
 
 本次使用 .NET SDK 10.0.405、Windows Desktop 运行时 10.0.16、SkiaSharp、SkiaSharp.Views.WPF、SkiaSharp.NativeAssets.Win32 4.159.0。目标为 net10.0-windows10.0.19041.0，win-x64。传递依赖及校验值见 [NuGet 锁定文件](src/WaveSketch/packages.lock.json)。
+
+## 许可证
+
+本项目基于 [MIT 许可证](LICENSE) 发布，完整条款见仓库根目录的 [LICENSE](LICENSE) 文件。
