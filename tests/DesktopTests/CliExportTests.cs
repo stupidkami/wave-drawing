@@ -70,7 +70,8 @@ internal static class CliExportTests
             foreach (string[] bad in new[] { new[] { "--export" }, new[] { "--export", source } })
             {
                 var result = Cli(bad);
-                Check(result.ExitCode == 2 && result.StdErr.Contains("--export") && result.StdOut.Length == 0,
+                Check(result.ExitCode == 2 && result.StdErr.Contains("--export") &&
+                    result.StdErr.Contains("区分大小写") && result.StdOut.Length == 0,
                     "14 missing export arguments print usage and exit 2");
             }
 

@@ -34,7 +34,7 @@ public partial class MainWindow : Window
         _ => "标记线"
     });
 
-    internal const string ExportUsage = "用法：WaveSketch --export <源工程.wsketch> <目标.png|.svg|.pdf>";
+    internal const string ExportUsage = "用法：WaveSketch --export <源工程.wsketch> <目标.png|.svg|.pdf>（--export 区分大小写）";
 
     // Console encoding follows the console code page when attached; CLI output
     // is written as UTF-8 so redirected callers always get the same bytes.
