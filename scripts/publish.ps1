@@ -1,4 +1,4 @@
-param([switch]$Online)
+﻿param([switch]$Online)
 $ErrorActionPreference='Stop'
 Push-Location "$PSScriptRoot\.."
 try {

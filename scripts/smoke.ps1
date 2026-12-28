@@ -1,4 +1,4 @@
-$ErrorActionPreference='Stop'
+﻿$ErrorActionPreference='Stop'
 Push-Location "$PSScriptRoot\.."
 try {
     $base = New-Item -ItemType Directory -Path ("artifacts\独立 验证 " + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
