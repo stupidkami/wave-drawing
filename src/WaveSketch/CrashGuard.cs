@@ -38,7 +38,10 @@ internal static class CrashGuard
 
     internal static void OnAppDomainUnhandled(object? sender, UnhandledExceptionEventArgs e)
     {
-        Report("后台", e.ExceptionObject as Exception ?? new Exception(e.ExceptionObject?.ToString() ?? ""));
+        // The process is already going down when IsTerminating is set; writing
+        // the log is all that can be done, so skip the dialog.
+        var exception = e.ExceptionObject as Exception ?? new Exception(e.ExceptionObject?.ToString() ?? "");
+        Report("后台", exception, notify: !e.IsTerminating);
     }
 
     internal static void OnUnobservedTask(object? sender, UnobservedTaskExceptionEventArgs e)
@@ -81,16 +84,19 @@ internal static class CrashGuard
         try
         {
             var app = Application.Current;
-            MainWindow? window = null;
-            if (app?.Dispatcher.CheckAccess() == true)
-                window = app.Windows.OfType<MainWindow>().FirstOrDefault();
-            if (window != null)
+            if (app?.Dispatcher is not { } dispatcher) return;
+            void Show()
             {
-                window.Info(log == null ? message : Lang.T("发生错误，日志：{0}", log));
-                MessageBox.Show(window, message, Lang.T("发生错误"), MessageBoxButton.OK, MessageBoxImage.Error);
+                var window = app.Windows.OfType<MainWindow>().FirstOrDefault();
+                if (window != null)
+                {
+                    window.Info(log == null ? message : Lang.T("发生错误，日志：{0}", log));
+                    MessageBox.Show(window, message, Lang.T("发生错误"), MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                else
+                    MessageBox.Show(message, Lang.T("发生错误"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
-            else
-                MessageBox.Show(message, Lang.T("发生错误"), MessageBoxButton.OK, MessageBoxImage.Error);
+            dispatcher.BeginInvoke(new Action(Show));
         }
         catch { }
     }

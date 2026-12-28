@@ -74,6 +74,12 @@ internal static class RobustnessTests
         CrashGuard.Install(app);
         Check(CrashGuard.Installed, "12 crash guard install is idempotent");
 
+        string terminatingId = Guid.NewGuid().ToString("N");
+        CrashGuard.OnAppDomainUnhandled(null,
+            new UnhandledExceptionEventArgs(new InvalidOperationException("domain-exit-" + terminatingId), true));
+        Check(alerts.Count == 0 && File.ReadAllText(AppLog.FileFor(DateTime.Now)).Contains("domain-exit-" + terminatingId),
+            "12 terminating background exception is logged without prompting");
+
         string id = Guid.NewGuid().ToString("N");
         var first = CrashGuard.Report("界面", new InvalidOperationException("dispatcher-" + id));
         Check(first.First && first.Log != null && File.Exists(first.Log), "12 error report writes a dated log");
