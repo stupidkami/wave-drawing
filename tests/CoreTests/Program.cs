@@ -366,4 +366,5 @@ foreach (Action test in new Action[] { Rows, Pulses, Coordinates, Anchors, UndoR
     Console.WriteLine($"PASS {test.Method.Name}");
 }
 checks += MixedSignalTests.Run();
+checks += HistoryPolicyTests.Run();
 Console.WriteLine($"PASS {checks} checks");

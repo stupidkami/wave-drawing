@@ -1,4 +1,5 @@
 using System.Text.Json;
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("CoreTests")]
 
 namespace WaveSketch;
 
@@ -17,6 +18,10 @@ public sealed class History
     public bool Dirty => !current.AsSpan().SequenceEqual(saved);
     public bool CanUndo => undo.Count != 0;
     public bool CanRedo => redo.Count != 0;
+    internal int UndoSteps => undo.Count;
+    internal long UndoBytes => undoBytes;
+    internal int RedoSteps => redo.Count;
+    internal int CurrentBytes => current.Length;
 
     public void Reset(Diagram doc)
     {
@@ -40,11 +45,21 @@ public sealed class History
         redo.Clear();
     }
 
+    const int MaxSteps = 128;
+    const int MinSteps = 20;
+    const long SoftBudgetBytes = 48L * 1024 * 1024;
+    const long HardBudgetBytes = 256L * 1024 * 1024;
+
     void PushUndo(byte[] state)
     {
         undo.AddLast(state);
         undoBytes += state.Length;
-        while (undo.Count > 128 || (undoBytes > 48 * 1024 * 1024 && undo.Count > 1))
+        // Keep at least MinSteps snapshots even above the 48 MB soft budget by evicting the
+        // oldest entries; only the 256 MB hard ceiling may reduce the stack below MinSteps
+        // (for documents whose single snapshot is larger than HardBudgetBytes / MinSteps).
+        while (undo.Count > MaxSteps ||
+               (undo.Count > MinSteps && undoBytes > SoftBudgetBytes) ||
+               (undo.Count > 1 && undoBytes > HardBudgetBytes))
         {
             undoBytes -= undo.First!.Value.Length;
             undo.RemoveFirst();
