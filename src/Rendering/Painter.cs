@@ -1,8 +1,34 @@
+using System.Runtime.CompilerServices;
 using SkiaSharp;
+[assembly:System.Runtime.CompilerServices.InternalsVisibleTo("DesktopTests")]
 namespace WaveSketch;
 
 public static class Painter
 {
+    static readonly object hitLock = new();
+    static GeoSig hitSignature;
+    static bool hitSignatureValid;
+    static Annotation?[] hitLayouts = [];
+    static bool hitViewportValid;
+    static float hitViewportScale, hitViewportScrollX, hitViewportScrollY;
+    static SKFont? hitFont;
+
+    // Test hooks: disabling the cache must give exactly the same results as a fresh rebuild.
+    internal static bool HitCacheEnabled { get; set; } = true;
+    internal static long HitCacheBuilds { get; private set; }
+    internal static long HitCacheReuses { get; private set; }
+    internal static long HitCacheInvalidations { get; private set; }
+    internal static void ResetHitCacheStats() => HitCacheBuilds = HitCacheReuses = HitCacheInvalidations = 0;
+
+    internal static void ClearHitCache()
+    {
+        lock (hitLock)
+        {
+            InvalidateHitLayouts();
+            hitViewportValid = false;
+        }
+    }
+
     public static void Preview(SKCanvas c, Diagram d, Viewport v, float w, float h, bool dark, Note note)
     {
         using var frame = new Frame(c,d,v,w,h,dark,new Pick(Part.Note,Id:note.Id));
@@ -17,7 +43,70 @@ public static class Painter
 
     public static (Note? Note, string Handle) HitNote(Diagram d, Viewport v, float x, float y)
     {
+        if (!HitCacheEnabled)
+        {
+            lock (hitLock) return HitNoteUncached(d, v, x, y);
+        }
+        lock (hitLock)
+        {
+            // Moving the viewport moves every annotation, so cached layouts cannot be reused.
+            // Hit once uncached and refresh the cache on the next call at the same viewport.
+            if (!hitViewportValid || v.Scale != hitViewportScale ||
+                v.ScrollX != hitViewportScrollX || v.ScrollY != hitViewportScrollY)
+            {
+                InvalidateHitLayouts();
+                hitViewportValid = true;
+                hitViewportScale = v.Scale;
+                hitViewportScrollX = v.ScrollX;
+                hitViewportScrollY = v.ScrollY;
+                HitCacheInvalidations++;
+                return HitNoteWithFont(d, v, x, y, HitFont());
+            }
+            var signature = GeoSig.Compute(d);
+            if (!hitSignatureValid || signature != hitSignature)
+            {
+                InvalidateHitLayouts();
+                hitSignature = signature;
+                hitSignatureValid = true;
+                hitLayouts = new Annotation?[d.Notes.Count];
+                HitCacheInvalidations++;
+            }
+            var font = HitFont();
+            for (var layer = 1; layer >= 0; layer--)
+            {
+                if (layer == 0 && x < d.NameWidth) break;
+                for (var i = d.Notes.Count - 1; i >= 0; i--)
+                {
+                    var note = d.Notes[i];
+                    if (note.Fixed != (layer == 1)) continue;
+                    if (note.Kind is Tool.Marker or Tool.Break && note.Text.Length == 0 &&
+                        Math.Abs(v.X(d, note.A.Time) - x) > 12) continue;
+                    var layout = hitLayouts[i];
+                    if (layout == null)
+                    {
+                        layout = new Annotation(d, v, note, font);
+                        hitLayouts[i] = layout;
+                        HitCacheBuilds++;
+                    }
+                    else HitCacheReuses++;
+                    var hit = layout.Hit(new(x, y));
+                    if (hit != "") return (note, hit);
+                }
+            }
+            return (null, "");
+        }
+    }
+
+    static SKFont HitFont() => hitFont ??= new SKFont(Frame.Face, 13);
+
+    static (Note? Note, string Handle) HitNoteUncached(Diagram d, Viewport v, float x, float y)
+    {
         using var font = new SKFont(Frame.Face, 13);
+        return HitNoteWithFont(d, v, x, y, font);
+    }
+
+    static (Note? Note, string Handle) HitNoteWithFont(Diagram d, Viewport v, float x, float y, SKFont font)
+    {
         for (var layer = 1; layer >= 0; layer--)
         {
             if (layer == 0 && x < d.NameWidth) break;
@@ -33,6 +122,100 @@ public static class Painter
             }
         }
         return (null, "");
+    }
+
+    static void InvalidateHitLayouts()
+    {
+        for (int i = 0; i < hitLayouts.Length; i++) hitLayouts[i]?.Dispose();
+        hitLayouts = [];
+        hitSignatureValid = false;
+    }
+
+    // Every input read by Annotation (geometry, label text, row lookup, viewport) feeds this
+    // signature. If a field used by Annotation is added, add it here too.
+    readonly record struct GeoSig(ulong A, ulong B)
+    {
+        public static GeoSig Compute(Diagram d)
+        {
+            var s = new Builder();
+            s.Add(d.Header).Add(d.NameWidth).Add(d.Height).Add(d.Gap).Add(d.Unit);
+            // Rows only feed annotation geometry through markers/breaks (row count and kinds)
+            // and through anchor resolution below, so hashing every edge would be wasted work.
+            s.Add(d.Rows.Count);
+            foreach (var row in d.Rows) s.Add((int)row.Kind);
+            s.Add(d.Notes.Count);
+            foreach (var n in d.Notes)
+            {
+                s.Add((int)n.Kind).Add(n.Text).Add(n.Auto).Add(n.Size).Add(n.Dx).Add(n.Dy)
+                 .Add(n.Height).Add(n.Cx).Add(n.Cy).Add(n.C2x).Add(n.C2y)
+                 .Add(n.Fixed).Add(n.FixedX).Add(n.FixedY).Add(n.HideBehindBus)
+                 .Add(n.Connector).Add(n.Ticks).Add((int)n.Arrows).Add(n.HeadSize).Add(n.Tail)
+                 .Add(n.StartCap).Add(n.EndCap).Add(n.StartHead).Add(n.EndHead)
+                 .Add((int)n.Axis).Add(n.BraceDepth).Add(n.FlipSide).Add(n.Bold).Add(n.Italic);
+                if (n.Kind is Tool.Marker or Tool.Break)
+                    s.Add(n.A.Time)
+                     .Add(n.Scope == null ? -1 : d.Rows.FindIndex(r => r.Id == n.Scope));
+                if (!n.Fixed)
+                    s.Add(n.A.When(d)).Add(n.A.Top(d));
+                s.Add(n.B.When(d)).Add(n.B.Top(d));
+            }
+            return s.Finish();
+        }
+
+        sealed class Builder
+        {
+            ulong a;
+            ulong b;
+            public Builder()
+            {
+                a = 14695981039346656037UL;
+                b = 0x9E3779B97F4A7C15UL;
+            }
+
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public Builder Add(ulong value)
+            {
+                a = (a ^ value) * 0x100000001B3UL;
+                b = (b ^ (value + 0x9E3779B97F4A7C15UL + (a >> 29))) * 0xFF51AFD7ED558CCDUL;
+                b = (b << 17) | (b >> 47);
+                return this;
+            }
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public Builder Add(int value) => Add((ulong)(uint)value);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public Builder Add(bool value) => Add(value ? 1UL : 0UL);
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public Builder Add(bool? value)
+            {
+                if (value is bool b) { Add(1UL); return Add(b); }
+                return Add(0UL);
+            }
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public Builder Add(float value) => Add((ulong)BitConverter.SingleToUInt32Bits(value));
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public Builder Add(float? value)
+            {
+                if (value is float f) { Add(1UL); return Add(f); }
+                return Add(0UL);
+            }
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public Builder Add(decimal value)
+            {
+                Span<int> bits = stackalloc int[4];
+                decimal.GetBits(value, bits);
+                for (int i = 0; i < bits.Length; i++) Add(bits[i]);
+                return this;
+            }
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            public Builder Add(string? value)
+            {
+                if (value == null) return Add(0xFFFFFFFFUL);
+                Add((ulong)value.Length);
+                foreach (char ch in value) Add((ulong)ch);
+                return this;
+            }
+            public GeoSig Finish() => new(a, b);
+        }
     }
 }
 

@@ -140,6 +140,7 @@ partial class DesktopTests
             }
             Console.WriteLine($"100 rows, 10000 transitions, 120 frames 1240x710 SKBitmap: {sw.Elapsed.TotalMilliseconds/120:F2} ms/frame");
 
+            HitCacheTests.Run();
             MixedSignals();
             w.Replace(Projects.Example(),null);w.Run("fit");Frame();
             w.ApplyLanguage(true,false);

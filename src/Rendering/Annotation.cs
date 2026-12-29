@@ -165,18 +165,27 @@ internal sealed class Annotation : IDisposable
         Box = SKRect.Create(label.X + n.Dx - w/2, label.Y + n.Dy - hText/2, w, hText);
     }
 
+    SKPath? hitOutline;
+
     public string Hit(SKPoint p)
     {
         foreach (var (name, point) in Handles)
             if (SKPoint.DistanceSquared(point, p) <= 36) return name;
         if (Box.Contains(p)) return "label";
         if (!SKRect.Inflate(Path.Bounds, 6, 6).Contains(p)) return "";
-        using var hitPen = new SKPaint { Style=SKPaintStyle.Stroke, StrokeWidth=10, StrokeCap=SKStrokeCap.Round };
-        using var region = hitPen.GetFillPath(Path);
-        return region.Contains(p.X, p.Y) ? "body" : "";
+        if (hitOutline == null)
+        {
+            using var hitPen = new SKPaint { Style=SKPaintStyle.Stroke, StrokeWidth=10, StrokeCap=SKStrokeCap.Round };
+            hitOutline = hitPen.GetFillPath(Path);
+        }
+        return hitOutline.Contains(p.X, p.Y) ? "body" : "";
     }
 
-    public void Dispose() => Path.Dispose();
+    public void Dispose()
+    {
+        hitOutline?.Dispose();
+        Path.Dispose();
+    }
 }
 
 internal sealed partial class Frame
